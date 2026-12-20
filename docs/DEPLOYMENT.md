@@ -2,7 +2,7 @@
 
 Status: configuration prepared; no live deployment has been performed or verified.
 
-The requested Render service name is `chat-connection`, with database resource `chat-connection-db`. Render assigns the public URL during creation; verify the assigned hostname before setting `APP_ORIGIN`. Source repository: https://github.com/Pallab-Bala2025/chat-connection (private).
+The requested Render service name is `chat-connection`, with database resource `chat-connection-db`. Render assigns the public URL during creation. The application uses its RENDER_EXTERNAL_URL by default, with an explicit APP_ORIGIN override for a custom domain. Source repository: https://github.com/Pallab-Bala2025/chat-connection (private).
 
 ## Topology
 
@@ -27,7 +27,7 @@ Complete these before opening the service to real users:
 
 1. Push this repository, excluding `.env`, `.local`, generated assets, caches and test data, to your own private or public Git repository. Enable the included CI workflow and require it before deployment.
 2. In Render, create a Blueprint from that repository and select `render.yaml`. Review the resource names, region and free-preview limits. The database has external connections disabled (`ipAllowList: []`); the application uses its internal connection string.
-3. Set `APP_ORIGIN` to the exact intended HTTPS origin, such as `https://haven.your-domain.example`, without a trailing slash. Configure the corresponding custom domain, or use the actual service HTTPS URL. Do not enter a speculative service URL.
+3. For the default Render URL, no APP_ORIGIN setting is needed: the server validates and uses RENDER_EXTERNAL_URL. For a custom domain, set APP_ORIGIN to the exact HTTPS origin without a trailing slash and configure that domain in Render.
 4. The Blueprint generates `AUTH_SECRET`. No SMTP credentials are required. No production secret belongs in Git or frontend build variables.
 5. Build and start the service; the start command applies migrations before listening. `/ready` must return `{"status":"ready"}`; `/health` only confirms process health. Render terminates TLS; `TRUST_PROXY=1` assumes its single trusted proxy hop. Reassess this if adding another proxy.
 6. Verify the release gates above on the final origin. Successful local tests or a successful build are not evidence of a successful live deployment.

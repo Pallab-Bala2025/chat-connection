@@ -55,7 +55,10 @@ const schema = z.object({
 });
 export type Config = z.infer<typeof schema>;
 export function readConfig(env: NodeJS.ProcessEnv): Config {
-  const c = schema.parse(env);
+  const c = schema.parse({
+    ...env,
+    APP_ORIGIN: env.APP_ORIGIN || env.RENDER_EXTERNAL_URL,
+  });
   const origin = new URL(c.APP_ORIGIN);
   if (origin.origin !== c.APP_ORIGIN || origin.username || origin.password)
     throw new Error("APP_ORIGIN must be an origin without a path");

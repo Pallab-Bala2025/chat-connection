@@ -204,6 +204,26 @@ describe("username authentication and sessions", () => {
       AUTH_SECRET: f.config.AUTH_SECRET,
     };
     expect(() => readConfig(env)).not.toThrow();
+    expect(
+      readConfig({
+        ...env,
+        APP_ORIGIN: "",
+        RENDER_EXTERNAL_URL: "https://chat-preview.onrender.com",
+      }).APP_ORIGIN,
+    ).toBe("https://chat-preview.onrender.com");
+    expect(
+      readConfig({
+        ...env,
+        RENDER_EXTERNAL_URL: "https://chat-preview.onrender.com",
+      }).APP_ORIGIN,
+    ).toBe(env.APP_ORIGIN);
+    expect(() =>
+      readConfig({
+        ...env,
+        APP_ORIGIN: "",
+        RENDER_EXTERNAL_URL: "http://chat-preview.onrender.com",
+      }),
+    ).toThrow("HTTPS");
     expect(() =>
       readConfig({ ...env, APP_ORIGIN: "http://haven.example.org" }),
     ).toThrow("HTTPS");

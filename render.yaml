@@ -16,8 +16,6 @@ services:
         value: 24.22.3
       - key: NODE_ENV
         value: production
-      - key: APP_ORIGIN
-        sync: false
       - key: AUTH_SECRET
         generateValue: true
       - key: DATABASE_URL
