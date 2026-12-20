@@ -106,7 +106,7 @@ export function App() {
         </div>
       </section>
       <section className="auth-card">
-        <span className="eyebrow">WELCOME TO HAVEN</span>
+        <span className="eyebrow">WELCOME TO CHAT CONNECTION</span>
         <h2>
           {mode === "login" ? "Your space awaits." : "Make yourself at home."}
         </h2>

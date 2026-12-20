@@ -5,7 +5,9 @@ export function Brand() {
       <span>
         <Leaf size={24} />
       </span>
-      haven<span className="brand-dot">.</span>
+      <span className="brand-name">
+        Chat Connection<span className="brand-dot">.</span>
+      </span>
     </div>
   );
 }

@@ -62,6 +62,7 @@ a:focus-visible {
   letter-spacing: -1.8px;
 }
 .brand > span:first-child {
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   background: #255c47;
@@ -72,7 +73,6 @@ a:focus-visible {
 }
 .brand-dot {
   color: #8eae7c;
-  margin-left: -9px;
 }
 .intro > .brand {
   position: absolute;
@@ -360,7 +360,8 @@ body {
 }
 .conversation-sidebar > .brand {
   margin-bottom: 48px;
-  font-size: 31px;
+  font-size: 20px;
+  letter-spacing: -0.7px;
 }
 .conversation-sidebar > .brand > span:first-child {
   width: 33px;

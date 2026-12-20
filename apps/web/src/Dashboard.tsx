@@ -70,7 +70,7 @@ const titles = {
   invitations: "Invitations",
   notifications: "Your notifications",
   settings: "Privacy & security",
-  privacy: "Privacy at Haven",
+  privacy: "Privacy at Chat Connection",
 };
 type Section = keyof typeof titles;
 const notificationLabels: Record<string, string> = {
@@ -314,7 +314,7 @@ export function Dashboard({
         Notification.permission === "granted" &&
         document.hidden
       )
-        new Notification("Haven", { body: n.text, tag: n.id });
+        new Notification("Chat Connection", { body: n.text, tag: n.id });
       const audio = audioRef.current;
       if (
         settingsRef.current.notifications.sound &&
@@ -697,7 +697,7 @@ export function Dashboard({
   return (
     <div className={`workspace section-${section}`}>
       <nav className="rail" aria-label="Main navigation">
-        <a className="rail-logo" href="/" aria-label="Haven home">
+        <a className="rail-logo" href="/" aria-label="Chat Connection home">
           <Leaf size={26} />
         </a>
         <div className="rail-links">
@@ -1608,7 +1608,7 @@ export function Dashboard({
               />
               <Toggle
                 title="Notification sound"
-                text="A quiet tone for new activity while Haven is open."
+                text="A quiet tone for new activity while Chat Connection is open."
                 checked={settings.notifications.sound}
                 onChange={(v) => updateSettings("notifications", "sound", v)}
               />

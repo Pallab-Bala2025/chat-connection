@@ -1,4 +1,4 @@
-# Haven
+# Chat Connection
 
 A privacy-focused one-to-one messenger with verified end-to-end encryption, permanent invitation blocking, encrypted local history and consent-based shared-room discovery.
 

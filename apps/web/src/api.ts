@@ -3,7 +3,7 @@ let bootstrap: Promise<void> | undefined;
 export async function bootstrapCsrf() {
   bootstrap ??= (async () => {
     const res = await fetch("/api/auth/csrf", { credentials: "include" });
-    if (!res.ok) throw new Error("Unable to connect to Haven");
+    if (!res.ok) throw new Error("Unable to connect to Chat Connection");
     csrf = (await res.json()).csrf;
   })().finally(() => {
     bootstrap = undefined;

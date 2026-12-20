@@ -10,7 +10,7 @@ export function Privacy({ standalone = false }: { standalone?: boolean }) {
     <article className={`privacy-copy ${standalone ? "standalone" : ""}`}>
       {standalone && (
         <a className="back-link" href="/">
-          <ArrowLeft size={16} /> Back to Haven
+          <ArrowLeft size={16} /> Back to Chat Connection
         </a>
       )}
       <div className="feature-icon">
@@ -23,8 +23,9 @@ export function Privacy({ standalone = false }: { standalone?: boolean }) {
         Not a data collection.
       </h1>
       <p>
-        Haven helps people connect through shared room codes and verified,
-        encrypted conversations. A shared room does not prove someone is nearby.
+        Chat Connection helps people connect through shared room codes and
+        verified, encrypted conversations. A shared room does not prove someone
+        is nearby.
       </p>
       <div className="privacy-grid">
         <section>
@@ -54,10 +55,10 @@ export function Privacy({ standalone = false }: { standalone?: boolean }) {
           <h3>Permissions are your choice</h3>
           <p>
             Browser notifications are optional and requested only when you
-            enable them. Alerts never include message text. Haven does not
-            request camera, microphone, location, contacts, clipboard, files, or
-            screen access. There are no attachments, trackers, analytics, or
-            ads.
+            enable them. Alerts never include message text. Chat Connection does
+            not request camera, microphone, location, contacts, clipboard,
+            files, or screen access. There are no attachments, trackers,
+            analytics, or ads.
           </p>
         </section>
       </div>
@@ -94,7 +95,7 @@ export function Privacy({ standalone = false }: { standalone?: boolean }) {
         There is one active messaging identity per account. Replacing it does
         not transfer old history. Losing this browser’s storage or your vault
         passphrase can permanently lose access. Encrypted backup is planned;
-        Haven does not silently upload your vault.
+        Chat Connection does not silently upload your vault.
       </p>
     </article>
   );
