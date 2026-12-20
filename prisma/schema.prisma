@@ -1,0 +1,245 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model AuthThrottle {
+  key      String   @id
+  attempts Int
+  resetsAt DateTime
+
+  @@index([resetsAt])
+  @@map("auth_throttles")
+}
+
+model User {
+  id              String                  @id @default(uuid()) @db.Uuid
+  email           String?                 @unique
+  username        String                  @unique
+  displayName     String
+  passwordHash    String
+  verifiedAt      DateTime?
+  createdAt       DateTime                @default(now())
+  sessions        UserSession[]
+  tokens          AuthToken[]
+  keys            PublicKey[]
+  sent            Invitation[]            @relation("sent")
+  received        Invitation[]            @relation("received")
+  blocks          Block[]                 @relation("blocker")
+  blockedBy       Block[]                 @relation("blocked")
+  members         ConversationMember[]
+  messages        EncryptedMessage[]
+  receipts        MessageReceipt[]
+  notifications   Notification[]
+  preferences     NotificationPreference?
+  privacy         PrivacySetting?
+  events          OutboxEvent[]
+  rooms           DiscoveryRoom[]
+  roomMemberships RoomMember[]
+
+  @@map("users")
+}
+
+model UserSession {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  csrfHash  String
+  label     String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([userId, expiresAt])
+  @@map("user_sessions")
+}
+
+model AuthToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  purpose   String
+  attempts  Int      @default(0)
+  expiresAt DateTime
+
+  @@index([userId, purpose])
+  @@map("auth_tokens")
+}
+
+enum InvitationState {
+  PENDING
+  ACCEPTED
+  REJECTED_BLOCKED
+  UNBLOCKED
+}
+
+model Invitation {
+  id          String          @id @default(uuid()) @db.Uuid
+  senderId    String          @db.Uuid
+  recipientId String          @db.Uuid
+  sender      User            @relation("sent", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient   User            @relation("received", fields: [recipientId], references: [id], onDelete: Cascade)
+  pairKey     String
+  state       InvitationState @default(PENDING)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([recipientId, state, createdAt])
+  @@index([senderId, createdAt])
+  @@map("invitations")
+}
+
+model Block {
+  blockerId String   @db.Uuid
+  blockedId String   @db.Uuid
+  blocker   User     @relation("blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked   User     @relation("blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+  @@map("blocked_users")
+}
+
+model Conversation {
+  id        String               @id @default(uuid()) @db.Uuid
+  pairKey   String               @unique
+  createdAt DateTime             @default(now())
+  members   ConversationMember[]
+  messages  EncryptedMessage[]
+
+  @@map("conversations")
+}
+
+model ConversationMember {
+  conversationId String       @db.Uuid
+  userId         String       @db.Uuid
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt       DateTime     @default(now())
+
+  @@id([conversationId, userId])
+  @@index([userId])
+  @@map("conversation_members")
+}
+
+model PublicKey {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  publicKey String
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+
+  @@unique([userId, publicKey])
+  @@map("user_public_keys")
+}
+
+model EncryptedMessage {
+  id             String           @id @db.Uuid
+  conversationId String           @db.Uuid
+  conversation   Conversation     @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String           @db.Uuid
+  sender         User             @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  senderKeyId    String           @db.Uuid
+  recipientKeyId String           @db.Uuid
+  ciphertext     String
+  nonce          String
+  createdAt      DateTime         @default(now())
+  expiresAt      DateTime
+  receipts       MessageReceipt[]
+
+  @@unique([senderKeyId, recipientKeyId, nonce])
+  @@index([conversationId, createdAt, id])
+  @@index([expiresAt])
+  @@map("encrypted_messages")
+}
+
+model MessageReceipt {
+  messageId   String           @db.Uuid
+  userId      String           @db.Uuid
+  message     EncryptedMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveredAt DateTime         @default(now())
+  readAt      DateTime?
+
+  @@id([messageId, userId])
+  @@map("message_receipts")
+}
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  entityId  String?
+  createdAt DateTime  @default(now())
+  readAt    DateTime?
+
+  @@index([userId, readAt, createdAt])
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  userId        String  @id @db.Uuid
+  user          User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invitations   Boolean @default(true)
+  messages      Boolean @default(true)
+  browser       Boolean @default(false)
+  sound         Boolean @default(false)
+  notifyUnblock Boolean @default(false)
+
+  @@map("notification_preferences")
+}
+
+model PrivacySetting {
+  userId           String  @id @db.Uuid
+  user             User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  discoverable     Boolean @default(false)
+  presence         Boolean @default(false)
+  readReceipts     Boolean @default(false)
+  directConnection Boolean @default(false)
+
+  @@map("user_privacy_settings")
+}
+
+model OutboxEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event     String
+  payload   Json
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("outbox_events")
+}
+
+model DiscoveryRoom {
+  id        String       @id @default(uuid()) @db.Uuid
+  ownerId   String       @db.Uuid
+  owner     User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  codeHash  String       @unique
+  expiresAt DateTime
+  members   RoomMember[]
+
+  @@index([expiresAt])
+  @@map("discovery_rooms")
+}
+
+model RoomMember {
+  roomId    String        @db.Uuid
+  userId    String        @db.Uuid
+  room      DiscoveryRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+
+  @@id([roomId, userId])
+  @@index([userId])
+  @@map("room_members")
+}

@@ -1,0 +1,38 @@
+# Frontend and API share an HTTPS origin. Express serves dist/web.
+# Free preview: the web service sleeps when idle and the database expires after 30 days.
+services:
+  - type: web
+    name: chat-connection
+    runtime: node
+    region: singapore
+    plan: free
+    numInstances: 1
+    autoDeployTrigger: checksPass
+    buildCommand: corepack enable && corepack prepare pnpm@11.25.0 --activate && pnpm install --frozen-lockfile --prod=false && pnpm build
+    startCommand: pnpm db:migrate && node dist/server/main.js
+    healthCheckPath: /ready
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.3
+      - key: NODE_ENV
+        value: production
+      - key: APP_ORIGIN
+        sync: false
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: chat-connection-db
+          property: connectionString
+      - key: DB_POOL_SIZE
+        value: "10"
+      - key: TRUST_PROXY
+        value: "1"
+databases:
+  - name: chat-connection-db
+    region: singapore
+    plan: free
+    postgresMajorVersion: "17"
+    databaseName: haven
+    user: haven
+    ipAllowList: []
