@@ -2,7 +2,7 @@
 
 A privacy-focused one-to-one messenger with verified end-to-end encryption, permanent invitation blocking, encrypted local history and consent-based shared-room discovery.
 
-The implementation is functional locally. It has not been deployed to Render or independently security-audited. See [validation status](docs/IMPLEMENTATION.md) and the [release gates](docs/DEPLOYMENT.md#release-gates).
+Free Render preview: [chat-connection](https://chat-connection.onrender.com). Username/password registration and login are live. The preview sleeps when idle and its free database expires 30 days after creation. Local accounts and history are not copied to this separate deployment. The app has not been independently security-audited. See [validation status](docs/IMPLEMENTATION.md) and the [release gates](docs/DEPLOYMENT.md#release-gates).
 
 ## Run locally
 

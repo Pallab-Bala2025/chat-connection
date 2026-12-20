@@ -1,8 +1,8 @@
 # Deploying Haven on Render
 
-Status: configuration prepared; no live deployment has been performed or verified.
+Status: free preview deployed and verified at [chat-connection](https://chat-connection.onrender.com) on 20 December 2026. Live commit: d7cbc5b. Database provisioning, HTTPS readiness, username registration/login, protected session cookies, origin rejection and disposable-account cleanup passed.
 
-The requested Render service name is `chat-connection`, with database resource `chat-connection-db`. Render assigns the public URL during creation. The application uses its RENDER_EXTERNAL_URL by default, with an explicit APP_ORIGIN override for a custom domain. Source repository: https://github.com/Pallab-Bala2025/chat-connection (private).
+The requested Render service name is `chat-connection`, with database resource `chat-connection-db`. Render assigns the public URL during creation. The application uses its RENDER_EXTERNAL_URL by default, with an explicit APP_ORIGIN override for a custom domain. Source repository: https://github.com/Pallab-Bala2025/chat-connection (public at the user's request).
 
 ## Topology
 
@@ -16,7 +16,7 @@ The Blueprint selects the user-approved free preview plans in Singapore. The web
 
 Complete these before opening the service to real users:
 
-1. Run the GitHub Actions workflow against native PostgreSQL 17. Local tests passed using PGlite; native multi-connection testing was blocked by the Windows execution environment. CI configuration is provided, but CI has not run here.
+1. Run the GitHub Actions workflow against native PostgreSQL 17. Local tests passed using PGlite; native multi-connection testing was blocked by the Windows execution environment. GitHub Actions run 50608530486 passed against native PostgreSQL 17 on commit d7cbc5b, including browser checks, build, compiled smoke test and dependency audit.
 2. Run TypeScript, all integration tests, browser tests, the production build and the dependency audit against the committed lockfile. Review any new advisories.
 3. Validate username/password registration and login, including existing accounts and duplicate usernames. Password recovery is unavailable in this mode.
 4. Validate HTTPS/WSS, cookies, CSP, refresh/reconnect, two-device messaging, rejection/unblock persistence and local vault recovery on the deployed origin. Test the browsers/devices you intend to support; this run uses Chromium.
@@ -62,4 +62,4 @@ Configure database backup retention, operational log retention and alerting expl
 
 Rotating `AUTH_SECRET` invalidates CSRF bindings on existing sessions. Delete all active session rows during an intentional credential-rotation window, restart the service and require sign-in. This does not rotate users' messaging identities. Compromised messaging identities require explicit user replacement and independent peer reverification.
 
-Render resources and optional TURN credentials are not provisioned by this repository. No successful deployment is claimed.
+Created Render Blueprint exs-dcjq9tafngtc73eo0j0g, web service srv-dcjqb0rncjis73arhmi0 and PostgreSQL dpg-dcjqa6jncjis73arf600-a in Singapore on the free plans. No TURN service is configured. The public repository deployment path was used because Render's existing Git deployment credential did not list repositories. For future source changes, verify a deployment occurs; use Manual Deploy or Blueprint Manual sync if no automatic deployment starts. Existing unrelated services and their credentials were not disconnected.
